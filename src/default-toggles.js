@@ -6,7 +6,7 @@
 export const DEFAULT_TOGGLES = Object.freeze({
     V: true,
     M: true,
-    // Z is an opt-in interpretive layer. Zombie/oncoviral presets enable it.
+    // Z is an opt-in interpretive layer. The tissue world turns it on.
     Z: false,
     L: true,
     C: true,

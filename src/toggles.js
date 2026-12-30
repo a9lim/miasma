@@ -6,7 +6,7 @@
 // No innerHTML — every node via createElement / textContent.
 
 // The baseline lives in default-toggles.js so dynamics, presets and the UI
-// share one source of truth. Z is opt-in; the Z presets turn it on.
+// share one source of truth. Z is opt-in; the tissue world turns it on.
 import { DEFAULT_TOGGLES } from './default-toggles.js';
 export { DEFAULT_TOGGLES };
 

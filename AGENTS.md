@@ -2,9 +2,9 @@
 
 Stochastic spatial epidemic on a hex lattice, at a9l.im/miasma: SEIRD plus vaccinated,
 maternal-immunity and zombie compartments, strains with immunity by antigenic distance,
-an animal reservoir, painted interventions, and four surfaces glued from a hexagon. Six
-presets are experiments with one knob and a measured number, drawn as atlas plates after
-Snow's cholera map. Vanilla ES modules, no dependencies, WebGPU only.
+an animal reservoir, painted interventions, and four surfaces glued from a hexagon. It
+opens on one of two worlds, a town and a tissue, drawn as atlas plates after Snow's
+cholera map. Vanilla ES modules, no dependencies, WebGPU only.
 
 The parent's `AGENTS.md` covers the shared layer, the design system ("Inside the
 scene", "Show, don't tell"), build and deployment. `about.md` is the about panel;
@@ -26,14 +26,14 @@ comm -3 \
 ```
 
 The last is the HTML↔JS id contract: clean output is `sim-container` (a CSS hook) and
-`tab-experiments` (found by `shared/tabs.js`). `node --test tests/` fails on Node 24 and
+`tab-world` (found by `shared/tabs.js`). `node --test tests/` fails on Node 24 and
 older, which read a bare directory as a module. The suite keeps one check per mechanism,
 each where a failure would be silent; a snapshot of a tuned number would fail on every
 retune and catch nothing silent.
 
 The dynamics run in Node once `globalThis.mulberry32` and `gaussian` are defined
 (`tests/env.mjs`). In the browser, `window.__miasma.applyScene(presetObject)` applies
-any preset-shaped object, so a candidate preset can be screenshotted without editing
+any preset-shaped object, so a candidate world can be screenshotted without editing
 `presets.js`.
 
 ## Layout
@@ -44,12 +44,13 @@ src/dynamics*.js          the tick (steps numbered in comments), the reservoir, 
 src/topology.js           the four surfaces: slot table, edge isometries, cone points
 src/immunity.js, strains.js, strain-extinction.js   antigenic memory, the strain registry, its sweep
 src/descent.js            who infected whom: the infection log, cases, trees, Re by count
-src/presets.js            the six experiments, their calibration comments, the knob
+src/presets.js            the two worlds, their calibration comments, the knob
+src/theory.js             the lattice's thresholds the Counts tab reads beside the run
 src/plate.js, gpu-plate.js   the plate: WebGPU lattice and marks, 2D furniture over it
 src/isochrones*.js        arrival-day field, contoured and faded (built in a worker)
 src/model.js              Fig. 7, the compartment diagram holding every switch and rate
 tests/                    the suite (node:test)
-tools/bench.mjs           tick cost per preset and radius, with a state fingerprint
+tools/bench.mjs           tick cost per world and radius, with a state fingerprint
 tools/presets-survey.mjs  presets across seeds; a fifth argument sweeps the knob
 tools/survey.mjs          long runs: fates, strain composition, genome drift
 tools/spirals.mjs         recurring waves on the real gluing, for 2.4's waning
@@ -83,7 +84,7 @@ tools/klein-lemma.mjs     why the Klein bottle needs cone points
   `nextFlags`; without it an auto-quarantined contact that got infected stays forever.
 - Every animal S → I sets `animal_strain` and every exit resets it, or the lookup
   silently falls back to `params`. `animal_density: 0` is the reservoir's off switch.
-- Z is one parameterized state machine read two ways (Zombie apocalypse, Immunoediting)
+- Z is one parameterized state machine read two ways (a zombie pandemic, immunoediting)
   because the math is identical. An encounter's outcomes are exclusive buckets of one
   roll, a target is affected only while `next[ni] === compartment[ni]`, and
   `z_die_fighting` rolls per encounter, so only a tumour's rim is surveilled.
@@ -119,16 +120,19 @@ tools/klein-lemma.mjs     why the Klein bottle needs cone points
   `.tab-panel` has `active` and wake through `wakeRenders()`, text runs on the
   `PANEL_MS`/`CAPTION_MS` cadence, and `startViewTransition` stays out of tick paths
   (its snapshot was the main source of jank). The plate never re-fits as text changes.
-- `applyPreset` resets to the defaults before merging, so a preset sets every key it
+- `applyPreset` resets to the defaults before merging, so a world sets every key it
   needs and quiets the rest (`QUIET_TOGGLES`, `NO_ANIMALS`, `NO_DEMOGRAPHY`,
-  `NO_EVOLUTION`); a new mechanic with no quiet default there runs inside every preset
-  and changes its fingerprint. The Sandbox defaults avoid 0 and 1 so every mechanic shows.
-- The six presets were built as experiments (2.1, 2026-10-24): one knob, a phenomenon, a
-  measured number in the caption, a predicted one where theory gives it, a survey across
-  at least ten seeds, and the calibration in each preset's comment in `presets.js`. The
-  ten before them all sat 4–21× above the lattice threshold and read as one solid ring
-  at different speeds. a9 now leans toward sandboxes (2026-12-30; the roadmap's first
-  entry).
+  `NO_EVOLUTION`); a new mechanic with no quiet default there runs inside the tissue
+  world and changes its fingerprint. The defaults avoid 0 and 1 so every mechanic shows
+  when switched on; the population world is the defaults with a few overrides.
+- Two worlds since 2026-12-30, after a9's direction toward sandboxes (the roadmap's first
+  entry): each preset was tuning and upkeep for as long as the model changed, and a
+  visitor learns more from one rich world they act on. 2.1 (2026-10-24) had built six
+  experiments, each with one knob, a measured number in the caption and a predicted one
+  where theory gave it; the five that went (Threshold, Herd immunity, Antigenic drift,
+  Spillover, Zombie apocalypse) live on as the Counts tab's Thresholds (`theory.js`) and
+  in git history (`git show 4eb60e9:src/presets.js` has their calibrations). Each world
+  is surveyed across at least ten seeds, with the calibration in its comment.
 - A param a mechanic reads is seen and set only through its Model row (`model.js`
   `PARTS`), and a genome field per strain only through its `STRAIN_GENOME_LAYOUT` row;
   the figure weighs only the counters in `FLUX_KEYS`. Undo restores only what

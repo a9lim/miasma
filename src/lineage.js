@@ -345,7 +345,7 @@ function buildDetailSkeleton(detailEl) {
 
     // ── Genome editor section ──────────────────────────────────────────────
     // Headings use the `.toggles-section-header` class shared with the
-    // toggles panel + presets list; visual treatment is consistent across
+    // toggles panel + world list; visual treatment is consistent across
     // every grouped-rows surface in the sidebar.
     const refs = Object.create(null);
     for (const spec of STRAIN_GENOME_LAYOUT) {

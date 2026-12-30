@@ -17,11 +17,14 @@ import { memoryOf, remember } from '../src/immunity.js';
 import { Descent, SRC_ANIMAL, SRC_TRANSFORM, NO_DIR, WINDOW, openState } from '../src/descent.js';
 import { chainStats, SPAN_DAYS } from '../src/chains.js';
 
-// A world set up as main.js does: the preset, its coverage, and the opening's
-// two seeds (a ring of seven cells each) placed through the seed brush's log.
+// A world set up as main.js does: the world (a key, 'sandbox' for the bare
+// defaults, or a preset-shaped object), its coverage, and the opening's two
+// seeds (a ring of seven cells each) placed through the seed brush's log.
 function world(key, R, topology, seed) {
     const params = { ...DEFAULT_PARAMS }, toggles = { ...DEFAULT_TOGGLES }, sim = { topology };
-    if (key !== 'sandbox') applyPreset(PRESETS.find((p) => p.key === key), params, toggles, sim);
+    const preset = typeof key === 'object' ? key : PRESETS.find((p) => p.key === key);
+    if (preset) applyPreset(preset, params, toggles, sim);
+    sim.topology = topology;
     const W = 2 * R + 2, grid = new Grid(W, W);
     initializeGrid(grid);
     const rng = mulberry32(seed);
@@ -71,16 +74,18 @@ function checkTrees(d, label) {
     }
 }
 
-// One run per kind of source: transmission across twisted edges (Threshold on
-// the Klein bottle), carriers, F-corpses and spillover (the Sandbox on RP²),
-// transformations founding clones (Immunoediting), and zombies carrying a
-// case on (Zombie apocalypse).
+// One run per kind of source: transmission across twisted edges (the
+// population on the Klein bottle), carriers, F-corpses and spillover (the
+// bare defaults on RP²), transformations founding clones (the tissue), and
+// zombies carrying a case on (the defaults with Z on).
+const ZOMBIES = { key: 'zombies', toggles: { Z: true } };
 const RUNS = [
-    ['threshold', Topology.KLEIN, []], ['sandbox', Topology.RP2, ['animal', Compartment.R, Compartment.D]],
-    ['immunoediting', Topology.PLANE, ['transform', 'Z']], ['zombie-apocalypse', Topology.TORUS, ['Z']],
+    ['population', Topology.KLEIN, []], ['sandbox', Topology.RP2, ['animal', Compartment.R, Compartment.D]],
+    ['tissue', Topology.PLANE, ['transform', 'Z']], [ZOMBIES, Topology.TORUS, ['Z']],
 ];
 for (const [key, topo, mustSee] of RUNS) {
-    test(`${key}: every event's source, edge and parent match the tick; open cases are the cells holding them`, () => {
+    const label = typeof key === 'object' ? key.key : key;
+    test(`${label}: every event's source, edge and parent match the tick; open cases are the cells holding them`, () => {
         const w = world(key, 24, topo, 3), { grid, params, toggles, reg, rng } = w, d = grid.descent;
         const { idx: nbr, back } = getNeighborTable(grid.W, grid.H, w.topology);
         const N = grid.W * grid.H;
@@ -119,7 +124,7 @@ for (const [key, topo, mustSee] of RUNS) {
         }
         assert.ok(events > 50, `${events} events`);
         for (const kind of mustSee) assert.ok(kinds.has(kind), `saw ${kind}: ${[...kinds]}`);
-        checkTrees(d, key);
+        checkTrees(d, label);
     });
 }
 

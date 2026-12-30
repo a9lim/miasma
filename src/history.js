@@ -1,5 +1,5 @@
 // history.js — allocation-free per-tick ring buffer: transition counts for
-// observed Re, spillovers, and the Z census for the presets' measured numbers.
+// observed Re, spillovers, and the Z census for the measured numbers.
 
 export function createTransitionHistory(capacity) {
     const cap = capacity | 0;

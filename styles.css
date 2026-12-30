@@ -3,9 +3,8 @@
    The page is a plate and its margin. What acts on the plate sits on it:
    the view picker and the run tools over it, the brush rail down its left
    edge, the zoom beside the scale bar, and under it the figure caption with
-   the experiment's one knob. The margin holds the atlas's apparatus:
-   Experiments (the list of plates, the surface, the world), Counts, Strains
-   and Model. On phones the margin moves under the plate and the rail along
+   a world's one knob. The margin holds the atlas's apparatus: World (the
+   list of plates, the surface, the size), Counts, Strains and Model. On phones the margin moves under the plate and the rail along
    the plate's foot. No surfaces of their own: everything sits on the paper
    (--bg-canvas), divided by 1px rules; a control over the plate is set on a
    paper ground so the faded copies never run through its text.
@@ -431,7 +430,7 @@ body.sim-body {
 }
 
 
-/* ───── Experiments: the list of plates ───── */
+/* ───── World: the list of plates ───── */
 .plates { list-style: none; margin: 0; padding: 0; }
 .plates li { border-bottom: 1px solid var(--border); }
 

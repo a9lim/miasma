@@ -1,8 +1,9 @@
 # Miasma
 
-A stochastic epidemic simulator on a hex grid. Run one of six experiments, each with one
-knob and a number measured live, or seed your own outbreak, pick a surface, and watch the
-wavefront spread, drift antigenically, and run into the interventions you paint.
+A stochastic epidemic simulator on a hex grid. Open a town the disease returns to every
+winter, or a tissue holding off an oncovirus, then seed your own outbreaks, pick a
+surface, and watch the wavefront spread, drift antigenically, and run into the
+interventions you paint.
 
 **[Open it](https://a9l.im/miasma)** · part of [a9l.im](https://a9l.im)
 
@@ -15,9 +16,10 @@ wavefront spread, drift antigenically, and run into the interventions you paint.
   a matched vaccine loses ground as the virus drifts.
 - **Four surfaces**: the hexagonal world open (plane) or glued into a torus, Klein
   bottle or real projective plane, with faded copies beyond each glued edge.
-- **Six experiments**: Threshold, Herd immunity, Antigenic drift, Spillover,
-  Immunoediting and Zombie apocalypse, each with a knob ticked where theory puts its
-  threshold and a measured number in the caption.
+- **Two worlds**: Population, with demography, seasons, strain drift and a reservoir at
+  once, and Tissue, where immune surveillance holds transformed clones in check or loses
+  them; the lattice's thresholds (critical β, the branching β, 1 − 1/R₀) are read beside
+  the run.
 - **The atlas**: the map drawn after John Snow's 1854 cholera map, with fading
   isochrones; views for strain, descent (who infected whom), age, health, status and
   immunity; the margin's rose, space–time figure, chains of infection, antigenic map,

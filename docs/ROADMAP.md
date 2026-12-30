@@ -1,10 +1,9 @@
 # Miasma roadmap
 
-What's next, in order. `AGENTS.md` describes Miasma as it is. The first entry is under
-discussion and would reshape the rest. 2.3 and 2.4 touch different parts of the tick
-(transmission, memory) and can run as parallel lanes.
+What's next, in order. `AGENTS.md` describes Miasma as it is. 2.3 and 2.4 touch
+different parts of the tick (transmission, memory) and can run as parallel lanes.
 
-## Two worlds (under discussion, 2026-12-30)
+## Two worlds (2026-12-30)
 
 a9 agreed that Miasma's six experiments give way to a sandbox with two scenarios, the
 way World has two, and later split the work in two (2026-12-30): a minimal overhaul
@@ -12,14 +11,16 @@ that removes the experiments first, with the detailed microscopic world behind m
 work. Presets cost tuning and upkeep for as long as the model changes, so a9 wants as
 few as possible, the visitor's input being the point.
 
-- **The minimal overhaul** (proposed): the Sandbox becomes the population world, a town
-  with demography, seasons, strain drift and the reservoir at once and painting as the
-  visitor's verb, tuned once to open on an outbreak under way; Immunoediting's H&E
-  section stays as it is as the tissue world; Threshold, Herd immunity, Antigenic drift,
-  Spillover and Zombie apocalypse go, their measured numbers becoming live readouts
-  beside the theory's (critical β, 1 − 1/R₀, the branching threshold), and Z stays a
-  switch in the Model tab. 2.3 and 2.4 then enrich the population world rather than
-  adding plates.
+- **The minimal overhaul** (done, 2026-12-30). The World tab (formerly Experiments)
+  lists two plates. I, Population: the defaults with seasons (±30%), Drift's punctuated
+  evolution, a chronic reservoir and β 0.12, latency, carriers, auto-quarantine and the
+  rollout off (latency and carriers held prevalence flat with no winter wave), opening
+  on day 200 before the first winter; ten seeds give yearly waves of 4–11% over troughs
+  of 1–2.5%. II, Tissue: Immunoediting unchanged, with its knob and caption measure. The
+  five other experiments went; the Counts tab's Thresholds read today's β against the
+  branching and critical β, the share immune to the lead strain against 1 − 1/R₀, and
+  the reservoir's share of cases (`theory.js`). The knob strip shows only for a world
+  with a knob. 2.3 and 2.4 now enrich the population world rather than adding plates.
 - **The detailed tissue world** (parked): tissue cells on the lattice with fields
   diffusing over them (free virus, interferon, chemokines, O₂, glucose), blood vessels
   as sources and the doors leukocytes enter by, lymphatics as sinks, immune cells as
@@ -29,8 +30,8 @@ few as possible, the visitor's input being the point.
   pathogen shared with the population world, its traits in the tissue setting its
   infectious period and virulence in the town. a9: "we could eventually implement things
   like immune cells."
-- Open: what becomes of the plate numerals and the knob strip, where 2.3's and 2.4's
-  plates and 3.0's cases land, and open question 4.
+- Open: where 2.3's and 2.4's plates and 3.0's cases land (a readout, a Model-tab
+  switch, or a third world), and open question 4.
 
 ## 2.3 Beyond the neighbours
 
@@ -51,12 +52,13 @@ nowhere as a number.
   tail, Fig. 3's slope against Fisher–KPP; heavy tails accelerate it, Mollison 1977).
 - **Roads** (open question 2): a painted long-range edge, drawn as a double hairline;
   isochrones bend along it (an effective-distance plate, Brockmann & Helbing 2013).
-- To measure: does mixing canalize Drift into a trunk, and move the herd threshold from
-  50% toward 1 − 1/R0?
+- To measure: does mixing canalize the population world's drift into a trunk, and move
+  the herd threshold from 50% toward 1 − 1/R0?
 
 ## 2.4 Time that recurs
 
-Immunity never wanes, so every run but Drift has one act.
+Immunity never wanes, so only births and drift bring a wave back, as in the population
+world.
 
 - **Waning that holds, then lapses.** `tools/spirals.mjs` showed that memoryless or
   smooth waning gives noise and only a hold followed by a lapse gives spirals (with a
@@ -131,7 +133,7 @@ Each has a recommendation; a9 decides.
    or brushes alone.
 2. **Geography:** a road brush in 2.3 (recommended), or a bare hexagon.
 3. **3.0's clock:** weekly turns (recommended) or real time with pause.
-4. **3.0's mode:** the sandbox and plates stay the front door and the game is a mode
+4. **3.0's mode:** the two worlds stay the front door and the game is a mode
    (recommended), or the game becomes the front door.
 5. Within 3.0: one budget or separate doses, staff and money; how deep compliance goes;
    deaths or life-years as the score.

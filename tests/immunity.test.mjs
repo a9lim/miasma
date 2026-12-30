@@ -70,7 +70,7 @@ test('mutation steps ag_step on average, jumps 2 AU; a recombinant sits at the s
 
 test('a strain is born in the host it first infects', () => {
     const params = { ...DEFAULT_PARAMS }, toggles = { ...DEFAULT_TOGGLES }, sim = { topology: Topology.TORUS };
-    applyPreset(PRESETS.find((p) => p.key === 'antigenic-drift'), params, toggles, sim);
+    applyPreset(PRESETS.find((p) => p.key === 'population'), params, toggles, sim);
     const grid = new Grid(50, 50);
     initializeGrid(grid);
     const reg = createRegistry(params), rng = mulberry32(11);

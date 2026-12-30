@@ -18,8 +18,8 @@
 // A contour is faded by how far its level lies behind `latest`, the newest
 // stamp (isoFade), so the plate keeps the newest waves and lets old ones go;
 // the clock is `latest`, not the tick, so a finished outbreak stops fading.
-// The horizon is FADE_DAYS unless a preset sets its own (`fadeDays`: Drift's
-// is a season, so each year's wave carries the labels alone).
+// The horizon is FADE_DAYS unless a world sets its own (`fadeDays`: the
+// population's is a season, so each year's wave carries the labels alone).
 // Triangles that reach past a glued edge read their outer corner through the
 // copy of the world beyond it (topology.wrap), so the lines run up to the
 // edge and on into the faded copies. The WebGPU plate draws every line from

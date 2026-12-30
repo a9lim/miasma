@@ -436,6 +436,24 @@ function buildPanelSkeleton(panelEl) {
     refs.meanHealth = appendValueRow(figures, 'Mean health', 'mean-health');
     refs.meanHealth.textContent = '1.00';
 
+    // The lattice's thresholds (theory.js) beside what the run stands at:
+    // today's β against the branching and percolation thresholds, and the
+    // share immune to the lead strain against the mean-field herd threshold.
+    const thresholds = document.createElement('div');
+    thresholds.className = 'stat-group stat-figures';
+    thresholds.dataset.role = 'thresholds';
+    const thresholdsHead = document.createElement('h2');
+    thresholdsHead.className = 'margin-head';
+    thresholdsHead.textContent = 'Thresholds';
+    thresholds.appendChild(thresholdsHead);
+    refs.betaToday = appendValueRow(thresholds, 'β today', 'beta-today');
+    refs.branching = appendValueRow(thresholds, 'Branching β', 'branching');
+    refs.critical  = appendValueRow(thresholds, 'Critical β', 'critical');
+    refs.immune    = appendValueRow(thresholds, 'Immune', 'immune');
+    refs.immuneLabel = refs.immune.previousSibling;
+    refs.herd      = appendValueRow(thresholds, 'Herd, 1 − 1/R₀', 'herd');
+    panelEl.appendChild(thresholds);
+
     // The animal reservoir, listed only while it has animals: its own
     // demography and SIR cycle, so a compartment-style readout of its own.
     const animalGroup = document.createElement('div');
@@ -461,6 +479,8 @@ function buildPanelSkeleton(panelEl) {
     refs.animalTotal.textContent = '0';
     refs.animalMeanAge = appendValueRow(animalGroup, 'Mean age, days', 'animal-mean-age');
     refs.animalMeanAge.textContent = '0';
+    refs.spilled = appendValueRow(animalGroup, 'Cases from animals', 'spilled');
+    refs.spilled.textContent = '—';
     panelEl.appendChild(animalGroup);
 
     panelEl._statsRefs = refs;
@@ -476,8 +496,11 @@ function buildPanelSkeleton(panelEl) {
  *     the Hospital row renders as "N / M"; when omitted, just "N".
  * @param {number} [reCount] Re by counting each closed case's children
  *     (descent.js), NaN with none closed.
+ * @param {() => Object} [theory] the Thresholds rows' values, read only while
+ *     the tab is shown: { betaToday, branching, critical, lead, immune, herd,
+ *     spilled } (main.js thresholds()).
  */
-export function renderStatsPanel(panelEl, stats, reff, capacity, reCount) {
+export function renderStatsPanel(panelEl, stats, reff, capacity, reCount, theory) {
     if (!panelEl) return;
     if (panelEl.dataset.statsReady !== '1') {
         buildPanelSkeleton(panelEl);
@@ -547,6 +570,20 @@ export function renderStatsPanel(panelEl, stats, reff, capacity, reCount) {
     const hv = raw < 0 ? 0 : (raw > 1 ? 1 : raw);
     const healthText = hv.toFixed(2);
     if (refs.meanHealth.textContent !== healthText) refs.meanHealth.textContent = healthText;
+
+    if (theory) {
+        const th = theory();
+        const set = (el, text) => { if (el.textContent !== text) el.textContent = text; };
+        const beta = (x) => (Number.isFinite(x) ? x.toFixed(3) : '—');
+        const share = (x) => (Number.isFinite(x) ? Math.round(100 * x) + '%' : '—');
+        set(refs.betaToday, beta(th.betaToday));
+        set(refs.branching, beta(th.branching));
+        set(refs.critical, beta(th.critical));
+        set(refs.immuneLabel, th.lead ? 'Immune to ' + th.lead : 'Immune');
+        set(refs.immune, share(th.immune));
+        set(refs.herd, share(th.herd));
+        set(refs.spilled, share(th.spilled));
+    }
 
     // Animal reservoir census — Phase 17. Same text-equality guard and
     // zero-row dimming treatment as the human compartment rows.

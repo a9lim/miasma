@@ -2,9 +2,9 @@
 //
 // On the plate: the view picker and the run tools over it, the brush rail on
 // its left (paint.js), the zoom beside the scale bar (main.js), and under it
-// the experiment's knob beside the caption (presets.js). In the margin:
-// Experiments (the list of plates, the surface, the world), Counts, Strains
-// and Model (model.js).
+// a world's knob beside the caption (presets.js). In the margin: World (the
+// list of plates, the surface, the size), Counts, Strains and Model
+// (model.js).
 //
 // The surface picker draws each surface as a topology textbook draws a
 // fundamental polygon: the world hexagon with chevrons on glued edges
@@ -15,7 +15,7 @@
 import { topoFromString, topoToString, ViewMode, WORLD_RADII, worldCells } from './config.js';
 import { SURFACES, cornerCones } from './topology.js';
 import { buildBrushRail } from './paint.js';
-import { buildExperimentList, buildKnob, modelChanged } from './presets.js';
+import { buildWorldList, buildKnob, modelChanged } from './presets.js';
 import { buildModel } from './model.js';
 
 const SVGNS = 'http://www.w3.org/2000/svg';
@@ -109,7 +109,7 @@ export function setupUI($, sim, hooks) {
     hooks = hooks || {};
     const haptic = (k) => { if (typeof _haptics !== 'undefined') _haptics.trigger(k); };
 
-    // ── Surface picker (Experiments) ──
+    // ── Surface picker (World) ──
     const surfaceBtns = $.topologyToggles ? [...$.topologyToggles.querySelectorAll('.surface-btn')] : [];
     surfaceBtns.forEach((b) => b.prepend(surfaceGlyph(topoFromString(b.dataset.topology))));
     const setSurface = radioGroup(surfaceBtns, (b) => {
@@ -131,7 +131,7 @@ export function setupUI($, sim, hooks) {
     });
     const syncView = () => setView((b) => b.dataset.viewmode === (sim.viewMode || ViewMode.COMPARTMENT));
 
-    // ── World size (Experiments): a new size starts the run again ──
+    // ── World size (World): a new size starts the run again ──
     const worldBtns = [];
     if ($.worldPicker) {
         for (const R of WORLD_RADII) {
@@ -150,7 +150,7 @@ export function setupUI($, sim, hooks) {
     const syncWorld = () => setWorld((b) => b.dataset.world === String(sim.R));
 
     // ── The list of plates, and the knob under the plate ──
-    const list = buildExperimentList($.experimentList, {
+    const list = buildWorldList($.worldList, {
         onApply: (key) => { if (hooks.onApplyPreset) hooks.onApplyPreset(key); },
         onRestore: () => { if (hooks.onRestore) hooks.onRestore(); }
     });
@@ -179,8 +179,8 @@ export function setupUI($, sim, hooks) {
             title: 'Miasma',
             description:
                 'A stochastic epidemic on a hexagonal world, drawn as a plate from an epidemiological atlas. ' +
-                'Run six experiments, each with one knob and a measured number; glue the world\'s edges into a plane, torus, Klein bottle or projective plane; ' +
-                'paint interventions; and read the outbreak in its isochrones, Nightingale\'s rose, the phylogeny of its strains and the diagram of its model.',
+                'Watch a town the disease returns to every winter, or a tissue whose immune surveillance holds an oncovirus\'s clones in check; glue the world\'s edges into a plane, torus, Klein bottle or projective plane; ' +
+                'paint interventions; and read the outbreak in its isochrones, Nightingale\'s rose, its thresholds, the phylogeny of its strains and the diagram of its model.',
             controls: [
                 { label: 'Seed or paint', value: 'Choose a brush on the plate\'s left, then click or drag, the faded copies included' },
                 { label: 'Zoom', value: 'Scroll, pinch, or = - 0' },
@@ -189,21 +189,21 @@ export function setupUI($, sim, hooks) {
             ],
             shortcuts: sim._shortcuts || [],
             repo: 'https://github.com/a9lim/a9lim.github.io',
-            lastUpdated: '2026-10-26'
+            lastUpdated: '2026-12-30'
         });
     }
 
     return {
         model,
         showAbout() { if (about && about.show) about.show(); },
-        // Show the experiment the plate is running (null: the sandbox), and
-        // whether its model has been changed.
+        // Show the world the plate is running, and whether its model has been
+        // changed.
         showPreset(key) {
             list.show(key, modelChanged(key, hooks.params, hooks.toggles));
             knob.show(key, hooks.params);
         },
         // Re-sync the controls to the live params, toggles, surface, view and
-        // world after a restart or an experiment.
+        // world after a restart or a new world.
         resetUI() {
             model.sync();
             syncSurface();

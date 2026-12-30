@@ -24,8 +24,8 @@
 //   F-corpse: a red cross; H: a plus; Q: a cordon (hex outline).
 // The strain view hatches each carrier at the angle and ink of every strain
 // it holds (strain-style.js), each strain's lines as heavy as its load. Age,
-// health and immunity are single-ink ramps in eight steps. The Immunoediting
-// preset's State view is an H&E-stained section (histology.js).
+// health and immunity are single-ink ramps in eight steps. The tissue
+// world's State view is an H&E-stained section (histology.js).
 //
 // State texel: x compartment · y flags | status<<4 · z animal | (hatch angle code+1)<<3
 // · w ramp value (age, health or immunity, 0–255), or the strain view's hue byte;

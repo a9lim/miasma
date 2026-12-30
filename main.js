@@ -25,9 +25,8 @@ import { tick } from './src/dynamics.js';
 import { initializeGrid, seedPopulation } from './src/initialization.js';
 import { computeStats, computeReff, renderStatsPanel } from './src/stats.js';
 import { makeParams } from './src/params.js';
-import { DEFAULT_PARAMS } from './src/default-params.js';
-import { memoryOf, remember } from './src/immunity.js';
-import { makeToggles, DEFAULT_TOGGLES } from './src/toggles.js';
+import { memoryOf, remember, susceptibility } from './src/immunity.js';
+import { makeToggles } from './src/toggles.js';
 import { initTimeseries, ROSE_PERIOD } from './src/rose.js';
 import { createSpacetime } from './src/spacetime.js';
 import { createChains, chainStats, SPAN_DAYS as CHAIN_DAYS } from './src/chains.js';
@@ -36,6 +35,7 @@ import { computeStrainPrevalence, renderStrainPanel } from './src/lineage.js';
 import { createPaintController, PaintMode } from './src/paint.js';
 import { FLUX_KEYS } from './src/model.js';
 import { applyPreset, getPreset } from './src/presets.js';
+import { edgeT, betaFor, criticalBeta, T_BRANCH } from './src/theory.js';
 import { createCamera, ZOOM_STEP_BTN, ZOOM_STEP_WHEEL } from './src/camera.js';
 import { createTransitionHistory } from './src/history.js';
 import { makeRngFromLocation } from './src/prng.js';
@@ -49,7 +49,7 @@ function cacheDOM() {
         canvas: $('sim-canvas'), gpuCanvas: $('plate-gpu'), noGpu: $('plate-nogpu'), playBtn: $('play-btn'), stepBtn: $('step-btn'), resetBtn: $('reset-btn'),
         speedBtn: $('speed-btn'), themeBtn: $('theme-btn'), menuBtn: $('menu-btn'), marginOpen: $('margin-open'),
         aboutBtn: $('about-btn'), topologyToggles: $('topology-toggles'),
-        worldPicker: $('world-picker'), viewModeToggles: $('viewmode-toggles'), experimentList: $('experiment-list'),
+        worldPicker: $('world-picker'), viewModeToggles: $('viewmode-toggles'), worldList: $('world-list'),
         knob: $('knob'), brushRail: $('brush-rail'), zoom: $('canvas-controls'), stage: document.querySelector('.plate-stage'),
         plateHead: document.querySelector('.plate-head'), statsPanel: $('tab-compartments'), modelPanel: $('tab-model'),
         dashboard: $('margin'), atlas: document.querySelector('.atlas'),
@@ -66,11 +66,11 @@ const SPEED_STEPS = [0.25, 0.5, 1, 2, 4];
 const DEFAULT_SPEED_INDEX = 2;
 const BASE_TICK_RATE = 10;     // ticks (days) per second at 1×
 const HISTORY_CAP = 200;
-// The opening outbreak: its preset, seeded with OPENING_SEEDS (config.js).
-const OPENING_PRESET = 'threshold';
-// Days the opening runs before it is shown: the preset's own warm-up, and
-// longer under reduced motion, which opens on a still plate.
-const OPENING_WARMUP = 96, OPENING_STILL_EXTRA = 120;
+// The opening world, seeded with OPENING_SEEDS (config.js).
+const OPENING_PRESET = 'population';
+// Days the opening runs before it is shown beyond the world's own warm-up,
+// under reduced motion, which opens on a still plate.
+const OPENING_STILL_EXTRA = 120;
 
 export default function init(dom) {
     const $ = dom || cacheDOM();
@@ -173,7 +173,37 @@ export default function init(dom) {
         const reff = computeReff(history, params);
         // beds exist only while hospitals admit
         const capacity = toggles.auto_hospital ? Math.floor((params.h_capacity_frac || 0) * sim.grid.activeIndices.length) : undefined;
-        renderStatsPanel($.statsPanel, stats(), reff, capacity, sim.grid.descent.reCounted());
+        renderStatsPanel($.statsPanel, stats(), reff, capacity, sim.grid.descent.reCounted(), thresholds);
+    }
+
+    // The Counts tab's Thresholds (theory.js), for the lead strain's genome
+    // (the most prevalent, else α): today's β, seasons included, against the
+    // β at which a chain's mean size diverges and the β at which an outbreak
+    // in fresh hosts percolates; and the share of the living immune to it
+    // (one minus their mean susceptibility, the infected counting as immune)
+    // against 1 − 1/R₀ for R₀ = 6T today. Read only while the tab is shown.
+    function thresholds() {
+        const prev = prevalence(), lead = prev.length ? prev[0].id : 0, reg = strains;
+        const g = (k) => (reg[k] && Number.isFinite(reg[k][lead]) ? reg[k][lead] : params[k]);
+        const exit = g('gamma') + g('mu');
+        const amp = params.season_amp || 0;
+        const betaToday = g('beta') * (amp > 0 ? 1 + amp * Math.cos(2 * Math.PI * sim.tick / 365) : 1);
+        const R0 = 6 * edgeT(Math.min(1, betaToday), exit);
+        const grid = sim.grid, comp = grid.compartment, mem = memoryOf(grid);
+        const ax = reg.ag_x[lead], ay = reg.ag_y[lead], cInf = params.immunity_strength, cVax = params.vax_efficacy;
+        let living = 0, susc = 0;
+        for (const i of grid.activeIndices) {
+            const c = comp[i];
+            if (c === Compartment.EMPTY || c === Compartment.D || c === Compartment.Z) continue;
+            living++;
+            if (c === Compartment.S || c === Compartment.R || (c === Compartment.V && toggles.V)) susc += susceptibility(mem, i, ax, ay, cInf, cVax);
+        }
+        const hh = history.sum('sToE', 30), sp = history.sum('spill', 30);
+        return {
+            betaToday, branching: betaFor(T_BRANCH, exit), critical: criticalBeta(exit),
+            lead: reg.names[lead], immune: living ? 1 - susc / living : NaN,
+            herd: R0 > 1 ? 1 - 1 / R0 : 0, spilled: sp + hh ? sp / (sp + hh) : NaN
+        };
     }
 
     let renderDirty = true, stateDirty = true, statsDirty = true, tsDirty = true, strainsDirty = true;
@@ -238,10 +268,9 @@ export default function init(dom) {
     }
 
     const setCaption = window._colophon ? window._colophon.caption($.caption, 250) : () => {};
-    // The Immunoediting preset reads the lattice as tissue: its scale is in
-    // µm, and its State view is an H&E-stained section (the other views draw
-    // as they do everywhere).
-    const tissue = () => sim.presetKey === 'immunoediting';
+    // The tissue world's scale is in µm, and its State view is an
+    // H&E-stained section (the other views draw as they do everywhere).
+    const tissue = () => sim.presetKey === 'tissue';
     // the isochrones' fade horizon: the running preset's, else FADE_DAYS
     const fadeDays = () => { const p = sim.presetKey ? getPreset(sim.presetKey) : null; return (p && p.fadeDays) || FADE_DAYS; };
     const histology = () => tissue() && sim.viewMode === ViewMode.COMPARTMENT;
@@ -295,14 +324,9 @@ export default function init(dom) {
         return plateCaption(sim, stats(), computeReff(history, params), histology(), vp.frame.w < 600, measureCtx());
     }
 
-    // What presetMeasure reads: the params, the history, how many cells the
-    // wave has reached (the isochrones' stamps), the strain registry.
+    // What the caption reads: the history and who infected whom.
     function measureCtx() {
-        return {
-            params, history, strains, reached: iso.reached, descent: sim.grid.descent,
-            active: sim.grid.activeIndices.length, unvax0: sim.unvax0 || 0,
-            prevalence
-        };
+        return { history, descent: sim.grid.descent };
     }
 
     // The strain the immunity view shades against and the Strain view's trunk
@@ -404,12 +428,9 @@ export default function init(dom) {
         iso.record(sim.grid, sim.tick);
     }
 
-    // The opening's two cases, unless the running preset starts its own
-    // (`seed: false`: Spillover's chains start at the animals).
+    // The opening's two cases.
     function seedScene() {
-        const p = sim.presetKey ? getPreset(sim.presetKey) : null;
-        if (p && p.seed === false) iso.record(sim.grid, sim.tick);
-        else seedOpening(OPENING_SEEDS);
+        seedOpening(OPENING_SEEDS);
     }
 
     // The opening frame: seeds, then a warm-up so the plate already carries
@@ -417,26 +438,23 @@ export default function init(dom) {
     function openScene(still) {
         const p = getPreset(OPENING_PRESET);
         applyScene(p, qs.has('mi') ? topoFromString(qs.get('mi')) : null, qs.has('view') ? sim.viewMode : null);
-        const n = (p.warmup || OPENING_WARMUP) + (still ? OPENING_STILL_EXTRA : 0);
+        const n = (p.warmup || 0) + (still ? OPENING_STILL_EXTRA : 0);
         for (let k = 0; k < n; k++) tickOnce();
     }
 
     // Random vaccine coverage given when the world is built (vax_coverage):
     // each S cell becomes V with that chance, remembering the vaccine's
-    // antigen. Records how many living cells were left unvaccinated.
+    // antigen.
     function applyCoverage() {
         const g = sim.grid, cov = params.vax_coverage || 0;
-        let unvax = 0;
+        if (!(toggles.V && cov > 0)) return;
         const mem = memoryOf(g);
         for (const i of g.activeIndices) {
-            const c = g.compartment[i];
-            if (c === Compartment.EMPTY || c === Compartment.D) continue;
-            if (toggles.V && cov > 0 && c === Compartment.S && rng() < cov) {
+            if (g.compartment[i] === Compartment.S && rng() < cov) {
                 g.compartment[i] = Compartment.V;
                 remember(mem, i, params.vax_ag_x || 0, params.vax_ag_y || 0, MemoryKind.VACCINE);
-            } else unvax++;
+            }
         }
-        sim.unvax0 = unvax;
     }
 
     // The world's radius; the grid is rebuilt by the caller.
@@ -456,10 +474,10 @@ export default function init(dom) {
         requestFrame();
     }
 
-    // Restart runs the model as it stands (the experiment, its knob and any
-    // change made in the Model tab) again on a fresh world: its coverage and
-    // the opening's two cases. Restore, in the Model tab, puts back the
-    // experiment's own values.
+    // Restart runs the model as it stands (the world, its knob and any change
+    // made in the Model tab) again on a fresh world: its coverage and the
+    // opening's two cases. Restore, in the Model tab, puts back the world's
+    // own values.
     function restart() {
         resetGridOnly();
         applyCoverage();
@@ -472,22 +490,8 @@ export default function init(dom) {
         if (typeof _haptics !== 'undefined') _haptics.trigger('warning');
     }
     function restore() {
-        const p = getPreset(sim.presetKey);
-        if (p) applyScene(p);
-        else applySandbox();
+        applyScene(getPreset(sim.presetKey) || getPreset(OPENING_PRESET));
         if (typeof showToast === 'function') showToast('Restored');
-    }
-
-    function applySandbox() {
-        Object.assign(params, DEFAULT_PARAMS);
-        Object.assign(toggles, DEFAULT_TOGGLES);
-        sim.presetKey = null;
-        resetGridOnly();
-        applyCoverage();
-        if (ui && typeof ui.resetUI === 'function') ui.resetUI();
-        if (ui && ui.showPreset) ui.showPreset(null);
-        seedScene();
-        requestFrame();
     }
 
     function syncUndoRedoBtns() {
@@ -556,9 +560,7 @@ export default function init(dom) {
             if (typeof _haptics !== 'undefined') _haptics.trigger('selection');
         },
         onApplyPreset: (presetKey) => {
-            const p = getPreset(presetKey);
-            if (p) applyScene(p);
-            else applySandbox();
+            applyScene(getPreset(presetKey) || getPreset(OPENING_PRESET));
             if (typeof _haptics !== 'undefined') _haptics.trigger('medium');
         },
         // The knob acts live, or (coverage) restarts the run with its value.

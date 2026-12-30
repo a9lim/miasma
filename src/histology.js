@@ -1,4 +1,4 @@
-// histology.js — the oncoviral preset as an H&E-stained section: what its
+// histology.js — the tissue world as an H&E-stained section: what its
 // marks read, and their rows in the Reference cartouche. The shader in
 // gpu-plate.js draws the section.
 //

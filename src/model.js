@@ -301,7 +301,7 @@ function route(A, B, arc, at) {
  * Build the Model tab into `panelEl`. hooks: { params, toggles,
  * onParam(key, value, spec), onToggle(key, value), onDisplay(key, value),
  * onRestore() }. Returns { sync(), refresh(), update(stats, flux), select(part) }:
- * sync rebuilds the chosen part's rows (a new experiment), refresh re-reads
+ * sync rebuilds the chosen part's rows (a new world), refresh re-reads
  * their values (the knob moved), update writes the counts and flux.
  */
 export function buildModel(panelEl, hooks) {

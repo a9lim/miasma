@@ -129,13 +129,13 @@ export function computeViewport(canvas, grid, frame) {
 }
 
 /**
- * Plate title: the experiment's plate numeral and name ("Sandbox" when none),
- * and H&E on the slide; the numeral alone on a narrow plate. The surface and
- * the view are left to their own controls.
+ * Plate title: the world's plate numeral and name, and H&E on the slide; the
+ * numeral alone on a narrow plate. The surface and the view are left to
+ * their own controls.
  */
 export function plateTitle(presetKey, histology, narrow) {
     const p = getPreset(presetKey);
-    if (!p) return narrow ? '' : 'Sandbox';
+    if (!p) return '';
     const n = `Plate ${plateNumeral(presetKey)}.`;
     return narrow ? n : `${n} ${p.label}${histology ? ', H&E' : ''}`;
 }
