@@ -1,10 +1,12 @@
 // presets.js — six experiments, and the strip that runs them.
 //
-// A preset earns its place as an experiment, not as coverage: one knob, a
-// phenomenon to look for, a number measured live in the figure caption
-// (caption.js presetMeasure) and, where theory gives one, the predicted
-// number beside it. The mechanics the cut presets showed stay reachable from
-// Settings.
+// Each preset is an experiment rather than coverage, the design 2.1 built
+// them to (2026-10-24): one knob, a phenomenon to look for, a number measured
+// live in the figure caption (caption.js presetMeasure) and, where theory
+// gives one, the predicted number beside it. The ten presets they replaced
+// all sat 4–21× above the lattice threshold and read as one ring at different
+// speeds. The mechanics the cut presets showed stay reachable from the Model
+// tab. A two-scenario sandbox is under discussion (docs/ROADMAP.md).
 //
 // Each entry is a partial override over DEFAULT_PARAMS + DEFAULT_TOGGLES:
 //   key, label   — stable identifier and the strip's name
@@ -304,7 +306,8 @@ export function applyPreset(preset, params, toggles, sim) {
 
 // ─── The list of plates ────────────────────────────────────────────────────
 // The experiments are the atlas's plates, numbered in order; the sandbox
-// closes the list unnumbered. Choosing one applies it. No innerHTML.
+// closes the list unnumbered. Choosing one applies it. Built from DOM nodes,
+// without innerHTML.
 
 const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
 

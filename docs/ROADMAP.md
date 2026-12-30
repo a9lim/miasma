@@ -1,7 +1,24 @@
 # Miasma roadmap
 
-What's next, in order. `AGENTS.md` describes Miasma as it is. 2.3 and 2.4 touch
-different parts of the tick (transmission, memory) and can run as parallel lanes.
+What's next, in order. `AGENTS.md` describes Miasma as it is. The first entry is under
+discussion and would reshape the rest. 2.3 and 2.4 touch different parts of the tick
+(transmission, memory) and can run as parallel lanes.
+
+## Two worlds (under discussion, 2026-12-30)
+
+a9 agreed that Miasma's six experiments give way to a sandbox with two scenarios, the
+way World has two. The rework is held while what it entails is talked through.
+
+- **The population world**, a town or region: demography, seasons, strain drift and the
+  reservoir at once, with painting as the visitor's verb. The experiments' theory
+  (critical β, 1 − 1/R₀, the branching threshold) becomes live readouts beside the
+  measured numbers.
+- **The tissue world**, the microscopic view, nearest today to Immunoediting's H&E
+  section. a9: "we could eventually implement things like immune cells."
+- Proposed by Claude, not yet agreed: zombies become a pathogen trait in the population
+  world.
+- Open: what becomes of the plate numerals and the knob strip, where 2.3's and 2.4's
+  plates and 3.0's cases land, and open question 4.
 
 ## 2.3 Beyond the neighbours
 
@@ -49,9 +66,10 @@ Immunity never wanes, so every run but Drift has one act.
 
 ## 3.0 The game
 
-Tactical (a9's call): you direct measures on the map itself against a pathogen that
-evolves on its own, seeing only what is reported. Not points spent on policies over a
-background simulation.
+Tactical (a9's call, 2026-10-27, over a proposal to make it an inference game): you
+direct measures on the map itself against a pathogen that evolves on its own, seeing
+only what is reported, rather than spending points on policies over a background
+simulation as strategic games like *Plague Inc: The Cure* do.
 
 - **The week:** read the Weekly Return (reported deaths and cases in Snow's manner),
   issue orders, run seven days.

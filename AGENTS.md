@@ -27,8 +27,9 @@ comm -3 \
 
 The last is the HTML↔JS id contract: clean output is `sim-container` (a CSS hook) and
 `tab-experiments` (found by `shared/tabs.js`). `node --test tests/` fails on Node 24 and
-older, which read a bare directory as a module. Add a test only where a failure would be
-silent, one per mechanism, never a snapshot of a tuned number.
+older, which read a bare directory as a module. The suite keeps one check per mechanism,
+each where a failure would be silent; a snapshot of a tuned number would fail on every
+retune and catch nothing silent.
 
 The dynamics run in Node once `globalThis.mulberry32` and `gaussian` are defined
 (`tests/env.mjs`). In the browser, `window.__miasma.applyScene(presetObject)` applies
@@ -120,20 +121,24 @@ tools/klein-lemma.mjs     why the Klein bottle needs cone points
   (its snapshot was the main source of jank). The plate never re-fits as text changes.
 - `applyPreset` resets to the defaults before merging, so a preset sets every key it
   needs and quiets the rest (`QUIET_TOGGLES`, `NO_ANIMALS`, `NO_DEMOGRAPHY`,
-  `NO_EVOLUTION`); a new mechanic needs a quiet default there to keep the presets'
-  fingerprints. The Sandbox defaults avoid 0 and 1 so every mechanic shows.
-- A preset is an experiment (a9's rule): one knob, a phenomenon, a measured number in
-  the caption, a predicted one where theory gives it, and a survey across at least ten
-  seeds before it ships. Its calibration lives in its comment in `presets.js`.
-- Every param a mechanic reads needs a Model row (`model.js` `PARTS`); a genome field
-  also needs its `STRAIN_GENOME_LAYOUT` row, and a counter the figure weighs goes in
-  `FLUX_KEYS`. Anything per-cell that paint can change belongs in `captureCellState`.
-- A pass over every cell costs about 1 ms per 100,000 cells, so fold new per-cell work
-  into an existing pass or visit only cells that can act, and run `tools/bench.mjs`
-  before and after; a refactor meant to keep behaviour keeps every fingerprint. A
-  change to the RNG's draw order changes every seeded run: re-survey and re-record in
-  the same commit.
-- The hex lattice is what gives isotropic wavefronts; shrink the grid rather than move
-  to squares.
-- Calibration and model ideation trip vendor biology filters on Sonnet lanes and Codex;
-  keep them in the main loop.
+  `NO_EVOLUTION`); a new mechanic with no quiet default there runs inside every preset
+  and changes its fingerprint. The Sandbox defaults avoid 0 and 1 so every mechanic shows.
+- The six presets were built as experiments (2.1, 2026-10-24): one knob, a phenomenon, a
+  measured number in the caption, a predicted one where theory gives it, a survey across
+  at least ten seeds, and the calibration in each preset's comment in `presets.js`. The
+  ten before them all sat 4–21× above the lattice threshold and read as one solid ring
+  at different speeds. a9 now leans toward sandboxes (2026-12-30; the roadmap's first
+  entry).
+- A param a mechanic reads is seen and set only through its Model row (`model.js`
+  `PARTS`), and a genome field per strain only through its `STRAIN_GENOME_LAYOUT` row;
+  the figure weighs only the counters in `FLUX_KEYS`. Undo restores only what
+  `captureCellState` records.
+- A pass over every cell costs about 1 ms per 100,000 cells, so per-cell work sits
+  inside existing passes or visits only cells that can act. `tools/bench.mjs` prints
+  tick cost and a state fingerprint, which a refactor that keeps behaviour leaves
+  unchanged. A change to the RNG's draw order changes every seeded run, so every
+  calibration in `presets.js` goes stale unless re-surveyed in the same commit.
+- The hex lattice is what gives isotropic wavefronts (a square grid's fronts follow its
+  axes), so when size has been the problem the grid has shrunk rather than gone square.
+- Calibration and model ideation have tripped vendor biology filters on Sonnet lanes and
+  Codex, which is why that work has stayed in the main loop.
