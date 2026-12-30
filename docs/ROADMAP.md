@@ -7,16 +7,28 @@ discussion and would reshape the rest. 2.3 and 2.4 touch different parts of the 
 ## Two worlds (under discussion, 2026-12-30)
 
 a9 agreed that Miasma's six experiments give way to a sandbox with two scenarios, the
-way World has two. The rework is held while what it entails is talked through.
+way World has two, and later split the work in two (2026-12-30): a minimal overhaul
+that removes the experiments first, with the detailed microscopic world behind more
+work. Presets cost tuning and upkeep for as long as the model changes, so a9 wants as
+few as possible, the visitor's input being the point.
 
-- **The population world**, a town or region: demography, seasons, strain drift and the
-  reservoir at once, with painting as the visitor's verb. The experiments' theory
-  (critical β, 1 − 1/R₀, the branching threshold) becomes live readouts beside the
-  measured numbers.
-- **The tissue world**, the microscopic view, nearest today to Immunoediting's H&E
-  section. a9: "we could eventually implement things like immune cells."
-- Proposed by Claude, not yet agreed: zombies become a pathogen trait in the population
-  world.
+- **The minimal overhaul** (proposed): the Sandbox becomes the population world, a town
+  with demography, seasons, strain drift and the reservoir at once and painting as the
+  visitor's verb, tuned once to open on an outbreak under way; Immunoediting's H&E
+  section stays as it is as the tissue world; Threshold, Herd immunity, Antigenic drift,
+  Spillover and Zombie apocalypse go, their measured numbers becoming live readouts
+  beside the theory's (critical β, 1 − 1/R₀, the branching threshold), and Z stays a
+  switch in the Model tab. 2.3 and 2.4 then enrich the population world rather than
+  adding plates.
+- **The detailed tissue world** (parked): tissue cells on the lattice with fields
+  diffusing over them (free virus, interferon, chemokines, O₂, glucose), blood vessels
+  as sources and the doors leukocytes enter by, lymphatics as sinks, immune cells as
+  agents crawling up chemokine gradients, the lymph node as an inset where T cells are
+  primed and expand days later, a few numbers of metabolism per cell (hypoxia away from
+  vessels, a tumour's acid), and Immunoediting rebuilt on real immune cells. Possibly a
+  pathogen shared with the population world, its traits in the tissue setting its
+  infectious period and virulence in the town. a9: "we could eventually implement things
+  like immune cells."
 - Open: what becomes of the plate numerals and the knob strip, where 2.3's and 2.4's
   plates and 3.0's cases land, and open question 4.
 
